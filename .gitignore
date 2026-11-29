@@ -33,3 +33,6 @@ next-env.d.ts
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Local upload staging
+/to_upload/
