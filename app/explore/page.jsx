@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Header from '@/components/Header';
 import SiteFooter from '@/components/SiteFooter';
+import MobileBottomNav from '@/components/MobileBottomNav';
 import JsonLd from '@/components/JsonLd';
 import { WALLPAPERS } from '@/data/wallpapers';
 import { SITE_URL, buildBreadcrumbJsonLd } from '@/lib/seo';
@@ -168,6 +169,7 @@ export default function ExplorePage() {
         </div>
       </main>
       <SiteFooter totalCount={WALLPAPERS.length} />
+      <MobileBottomNav />
     </div>
   );
 }

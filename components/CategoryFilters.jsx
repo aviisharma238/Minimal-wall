@@ -9,6 +9,10 @@ import {
   Sparkles,
   Monitor,
   Smartphone,
+  Maximize2,
+  LayoutGrid,
+  Square,
+  Palette,
   Check,
   RotateCcw,
 } from 'lucide-react';
@@ -60,6 +64,10 @@ export default function CategoryFilters({
   activeTag = '',
   onSelectTag,
   tagCounts = {},
+  // Mobile Grid Layout Switcher
+  mobileColumns = 2,
+  onMobileColumnsChange,
+  hasActiveSearch = false,
   // Color Props for mobile drawer
   colorMode = 'family',
   onColorModeChange,
@@ -74,156 +82,119 @@ export default function CategoryFilters({
 }) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const activeFiltersCount =
-    (activeFamily && activeFamily !== 'all' ? 1 : 0) +
+  const activeDrawerCount =
+    (colorMode === 'similarity' || (activeFamily && activeFamily !== 'all') ? 1 : 0) +
     (activeTag ? 1 : 0) +
-    (activeFormat && activeFormat !== 'all' ? 1 : 0) +
-    (activeCategory && activeCategory !== 'all' ? 1 : 0);
+    (activeFormat && activeFormat !== 'all' ? 1 : 0);
+
+  const hasAnyFilter =
+    activeDrawerCount > 0 ||
+    (activeCategory && activeCategory !== 'all') ||
+    hasActiveSearch ||
+    favoritesOnly;
 
   return (
     <div>
-      {/* 1. Mobile Unified Single-Row Strip (Only shown on phones <768px) */}
-      <div className="mobile-unified-filters no-scrollbar">
-        {/* Mobile Filter Sheet Trigger Button */}
-        <button
-          onClick={() => setIsDrawerOpen(true)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.4rem',
-            padding: '0.42rem 0.85rem',
-            borderRadius: '999px',
-            fontSize: '0.75rem',
-            fontWeight: 500,
-            background: activeFiltersCount > 0 ? 'var(--text-primary)' : 'var(--bg-surface)',
-            color: activeFiltersCount > 0 ? 'var(--bg-primary)' : 'var(--text-primary)',
-            border: '1px solid var(--border-subtle)',
-            boxShadow: 'var(--card-shadow)',
-            cursor: 'pointer',
-            flexShrink: 0,
-            transition: 'var(--transition-smooth)',
-          }}
-        >
-          <SlidersHorizontal size={13} />
-          <span>Filters</span>
-          {activeFiltersCount > 0 && (
-            <span
-              style={{
-                fontSize: '0.625rem',
-                padding: '0.05rem 0.35rem',
-                borderRadius: '999px',
-                background: 'var(--bg-primary)',
-                color: 'var(--text-primary)',
-                fontWeight: 600,
-              }}
-            >
-              {activeFiltersCount}
-            </span>
+      {/* 1. Smart 2-Row Mobile Filter System (Only shown on phones/tablets <=768px) */}
+      <div className="mobile-filter-system">
+        {/* Row A: Drawer Trigger + Divider + Scrollable Style Pills */}
+        <div className="mobile-filter-row-a">
+          <button
+            type="button"
+            onClick={() => setIsDrawerOpen(true)}
+            className={`mobile-drawer-btn ${activeDrawerCount > 0 ? 'mobile-drawer-btn--active' : ''}`}
+          >
+            <SlidersHorizontal size={13} />
+            <span>Filters</span>
+            {activeDrawerCount > 0 && (
+              <span className="mobile-drawer-badge">{activeDrawerCount}</span>
+            )}
+          </button>
+
+          <div className="mobile-filter-divider" />
+
+          <div className="mobile-pills-scroll no-scrollbar">
+            {CATEGORIES.map((cat) => {
+              const isActive = !favoritesOnly && activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    if (favoritesOnly) onToggleFavoritesOnly(false);
+                    onSelectCategory(cat.id);
+                  }}
+                  className={`mobile-style-pill ${isActive ? 'mobile-style-pill--active' : ''}`}
+                >
+                  {cat.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Row B: Scrollable 1-Tap Curated Tags + Masonry/Single Density Switcher */}
+        <div className="mobile-filter-row-b">
+          <div className="mobile-tags-scroll no-scrollbar">
+            {POPULAR_TAGS.map((tag) => {
+              const isTagActive = activeTag.toLowerCase() === tag.toLowerCase();
+              const count = tagCounts[tag];
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => onSelectTag(isTagActive ? '' : tag)}
+                  className={`mobile-tag-chip ${isTagActive ? 'mobile-tag-chip--active' : ''}`}
+                >
+                  <span>#{tag}</span>
+                  {typeof count === 'number' && (
+                    <span style={{ opacity: 0.5, fontSize: '0.5625rem' }}>{count}</span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          {onMobileColumnsChange && (
+            <div className="mobile-density-toggle" role="group" aria-label="Mobile grid layout">
+              <button
+                type="button"
+                onClick={() => onMobileColumnsChange(2)}
+                aria-label="2 Column Masonry"
+                className={`mobile-density-btn ${mobileColumns === 2 ? 'mobile-density-btn--active' : ''}`}
+              >
+                <LayoutGrid size={13} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onMobileColumnsChange(1)}
+                aria-label="1 Column Immersive"
+                className={`mobile-density-btn ${mobileColumns === 1 ? 'mobile-density-btn--active' : ''}`}
+              >
+                <Square size={13} />
+              </button>
+            </div>
           )}
-        </button>
+        </div>
 
-        {/* 16:9 PC Quick Toggle on Mobile */}
-        <button
-          onClick={() => {
-            if (favoritesOnly) onToggleFavoritesOnly(false);
-            onSelectFormat(activeFormat === '16:9' ? 'all' : '16:9');
-          }}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            padding: '0.42rem 0.8rem',
-            borderRadius: '999px',
-            fontSize: '0.75rem',
-            fontWeight: activeFormat === '16:9' ? 600 : 400,
-            background: activeFormat === '16:9' ? 'var(--text-primary)' : 'var(--bg-surface)',
-            color: activeFormat === '16:9' ? 'var(--bg-primary)' : 'var(--text-secondary)',
-            border: activeFormat === '16:9' ? '1px solid var(--text-primary)' : '1px solid var(--border-subtle)',
-            cursor: 'pointer',
-            flexShrink: 0,
-            transition: 'var(--transition-smooth)',
-          }}
-        >
-          <Monitor size={13} />
-          <span>16:9 PC</span>
-        </button>
-
-        {/* 9:16 Mobile Quick Toggle on Mobile */}
-        <button
-          onClick={() => {
-            if (favoritesOnly) onToggleFavoritesOnly(false);
-            onSelectFormat(activeFormat === '9:16' ? 'all' : '9:16');
-          }}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            padding: '0.42rem 0.8rem',
-            borderRadius: '999px',
-            fontSize: '0.75rem',
-            fontWeight: activeFormat === '9:16' ? 600 : 400,
-            background: activeFormat === '9:16' ? 'var(--text-primary)' : 'var(--bg-surface)',
-            color: activeFormat === '9:16' ? 'var(--bg-primary)' : 'var(--text-secondary)',
-            border: activeFormat === '9:16' ? '1px solid var(--text-primary)' : '1px solid var(--border-subtle)',
-            cursor: 'pointer',
-            flexShrink: 0,
-            transition: 'var(--transition-smooth)',
-          }}
-        >
-          <Smartphone size={13} />
-          <span>9:16 Phone</span>
-        </button>
-
-        {/* Category Chips on Mobile */}
-        {CATEGORIES.map((cat) => {
-          const isActive = !favoritesOnly && activeCategory === cat.id;
-          return (
+        {/* Mobile Active Filter Status Strip */}
+        <div className="mobile-status-strip">
+          <span>
+            Showing <strong>{totalCount.toLocaleString()}</strong>{' '}
+            {favoritesOnly ? 'saved ' : ''}wallpapers
+            {activeFormat !== 'all' ? ` • ${activeFormat}` : ''}
+          </span>
+          {hasAnyFilter && onResetFilters && (
             <button
-              key={cat.id}
-              onClick={() => {
-                if (favoritesOnly) onToggleFavoritesOnly(false);
-                onSelectCategory(cat.id);
-              }}
-              style={{
-                padding: '0.42rem 0.8rem',
-                borderRadius: '999px',
-                fontSize: '0.75rem',
-                fontWeight: isActive ? 500 : 400,
-                background: isActive ? 'var(--text-primary)' : 'var(--bg-surface)',
-                color: isActive ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                border: isActive ? '1px solid var(--text-primary)' : '1px solid var(--border-subtle)',
-                cursor: 'pointer',
-                flexShrink: 0,
-                transition: 'var(--transition-smooth)',
-              }}
+              type="button"
+              onClick={onResetFilters}
+              className="mobile-status-reset"
             >
-              {cat.label}
+              <RotateCcw size={11} />
+              <span>Reset</span>
             </button>
-          );
-        })}
-
-        {/* Favorites on Mobile */}
-        <button
-          onClick={() => onToggleFavoritesOnly(!favoritesOnly)}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            padding: '0.42rem 0.8rem',
-            borderRadius: '999px',
-            fontSize: '0.75rem',
-            fontWeight: favoritesOnly ? 500 : 400,
-            background: favoritesOnly ? 'var(--bg-surface)' : 'transparent',
-            border: favoritesOnly ? '1px solid #EF4444' : '1px solid var(--border-subtle)',
-            color: favoritesOnly ? '#EF4444' : 'var(--text-secondary)',
-            cursor: 'pointer',
-            flexShrink: 0,
-            transition: 'var(--transition-smooth)',
-          }}
-        >
-          <Heart size={13} fill={favoritesOnly ? '#EF4444' : 'none'} />
-          <span>Saved ({favoritesCount})</span>
-        </button>
+          )}
+        </div>
       </div>
 
       {/* 2. Desktop Full Filter Matrix (Shown on screens >=768px) */}
@@ -511,66 +482,250 @@ export default function CategoryFilters({
             <div>
               <div
                 style={{
-                  width: '36px',
+                  width: '40px',
                   height: '4px',
                   borderRadius: '999px',
                   backgroundColor: 'var(--border-subtle)',
-                  margin: '0 auto 1rem',
+                  margin: '0 auto 0.9rem',
                 }}
               />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <SlidersHorizontal size={16} />
-                  <h3 style={{ fontSize: '1rem', fontWeight: 600 }}>Filter Collection</h3>
+                  <Palette size={16} color="#38bdf8" />
+                  <h3 style={{ fontSize: '0.95rem', fontWeight: 600, letterSpacing: '-0.01em' }}>
+                    Discovery &amp; Filters
+                  </h3>
                 </div>
-                <button
-                  onClick={() => setIsDrawerOpen(false)}
-                  style={{
-                    border: 'none',
-                    background: 'var(--bg-surface-elevated)',
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '50%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  <X size={15} />
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  {onResetFilters && (
+                    <button
+                      type="button"
+                      onClick={() => onResetFilters()}
+                      style={{
+                        fontSize: '0.75rem',
+                        color: 'var(--text-muted)',
+                        padding: '0.3rem 0.55rem',
+                      }}
+                    >
+                      Reset
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsDrawerOpen(false)}
+                    aria-label="Close filters"
+                    style={{
+                      border: 'none',
+                      background: 'var(--bg-surface-elevated)',
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      cursor: 'pointer',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
               </div>
             </div>
 
-            {/* Section 1: Screen Format */}
+            {/* Section 1: ML Color Discovery (Color Family + CIELAB Delta-E Slider) */}
+            {onSelectFamily && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', flexWrap: 'wrap' }}>
+                  <span className="mono-tag" style={{ color: 'var(--text-muted)', fontSize: '0.65rem' }}>
+                    ML COLOR DISCOVERY
+                  </span>
+
+                  {onColorModeChange && (
+                    <div
+                      style={{
+                        display: 'inline-flex',
+                        padding: '2px',
+                        borderRadius: '8px',
+                        background: 'var(--bg-primary)',
+                        border: '1px solid var(--border-subtle)',
+                      }}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onColorModeChange('family')}
+                        style={{
+                          padding: '0.25rem 0.6rem',
+                          borderRadius: '6px',
+                          fontSize: '0.6875rem',
+                          fontWeight: 500,
+                          background: colorMode === 'family' ? 'var(--bg-surface-elevated)' : 'transparent',
+                          color: colorMode === 'family' ? 'var(--text-primary)' : 'var(--text-muted)',
+                        }}
+                      >
+                        Color Family
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onColorModeChange('similarity')}
+                        style={{
+                          padding: '0.25rem 0.6rem',
+                          borderRadius: '6px',
+                          fontSize: '0.6875rem',
+                          fontWeight: 500,
+                          background: colorMode === 'similarity' ? 'var(--bg-surface-elevated)' : 'transparent',
+                          color: colorMode === 'similarity' ? 'var(--text-primary)' : 'var(--text-muted)',
+                        }}
+                      >
+                        Similarity (ΔE)
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {colorMode === 'similarity' && onTargetHexChange && onThresholdChange ? (
+                  <div
+                    style={{
+                      padding: '0.85rem',
+                      borderRadius: '12px',
+                      background: 'var(--bg-primary)',
+                      border: '1px solid var(--border-subtle)',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.65rem',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+                        <input
+                          type="color"
+                          value={targetHex}
+                          onChange={(e) => onTargetHexChange(e.target.value)}
+                          style={{
+                            width: '26px',
+                            height: '26px',
+                            border: 'none',
+                            borderRadius: '6px',
+                            background: 'transparent',
+                            cursor: 'pointer',
+                          }}
+                        />
+                        <span className="mono-tag" style={{ fontSize: '0.75rem', color: 'var(--text-primary)' }}>
+                          {targetHex.toUpperCase()}
+                        </span>
+                      </label>
+                      <span className="mono-tag" style={{ fontSize: '0.71875rem', color: '#38bdf8' }}>
+                        CIELAB ΔE ≤ {similarityThreshold}
+                      </span>
+                    </div>
+
+                    <input
+                      type="range"
+                      min="5"
+                      max="60"
+                      value={similarityThreshold}
+                      onChange={(e) => onThresholdChange(Number(e.target.value))}
+                      style={{ width: '100%', accentColor: '#38bdf8', cursor: 'pointer' }}
+                    />
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '0.45rem' }}>
+                    {COLOR_FAMILIES.map((family) => {
+                      const isActive = activeFamily === family.id;
+                      const count = colorCounts[family.id] ?? 0;
+                      return (
+                        <button
+                          key={family.id}
+                          type="button"
+                          onClick={() => onSelectFamily(family.id)}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '0.6rem 0.75rem',
+                            borderRadius: '12px',
+                            fontSize: '0.75rem',
+                            fontWeight: isActive ? 600 : 400,
+                            background: isActive ? 'var(--bg-surface-elevated)' : 'var(--bg-primary)',
+                            color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                            border: isActive ? '1px solid var(--border-focus)' : '1px solid var(--border-subtle)',
+                            cursor: 'pointer',
+                            minWidth: 0,
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', minWidth: 0 }}>
+                            {family.hex ? (
+                              <span
+                                style={{
+                                  width: '11px',
+                                  height: '11px',
+                                  borderRadius: '50%',
+                                  backgroundColor: family.hex,
+                                  border: '1px solid rgba(128, 128, 128, 0.35)',
+                                  flexShrink: 0,
+                                }}
+                              />
+                            ) : (
+                              <span
+                                style={{
+                                  width: '11px',
+                                  height: '11px',
+                                  borderRadius: '50%',
+                                  background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)',
+                                  flexShrink: 0,
+                                }}
+                              />
+                            )}
+                            <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {family.label}
+                            </span>
+                          </div>
+                          {count > 0 && (
+                            <span style={{ opacity: 0.55, fontSize: '0.625rem', fontFamily: 'var(--font-mono)', marginLeft: '0.25rem' }}>
+                              ({count})
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Section 2: Aspect Ratio Selector */}
             <div>
-              <div className="mono-tag" style={{ color: 'var(--text-muted)', fontSize: '0.6875rem', marginBottom: '0.5rem' }}>
-                SCREEN FORMAT / TARGET DEVICE
+              <div className="mono-tag" style={{ color: 'var(--text-muted)', fontSize: '0.65rem', marginBottom: '0.5rem' }}>
+                ASPECT RATIO
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.5rem' }}>
                 {FORMAT_TYPES.map((fmt) => {
                   const isActive = activeFormat === fmt.id;
+                  const FmtIcon =
+                    fmt.id === 'all' ? Maximize2 : fmt.id === '9:16' ? Smartphone : Monitor;
                   return (
                     <button
                       key={fmt.id}
+                      type="button"
                       onClick={() => onSelectFormat(fmt.id)}
                       style={{
-                        padding: '0.6rem 0.75rem',
-                        borderRadius: '10px',
+                        padding: '0.65rem 0.75rem',
+                        borderRadius: '12px',
                         fontSize: '0.78125rem',
-                        fontWeight: isActive ? 600 : 400,
-                        background: isActive ? 'var(--text-primary)' : 'var(--bg-surface-elevated)',
-                        color: isActive ? 'var(--bg-primary)' : 'var(--text-primary)',
+                        fontWeight: isActive ? 600 : 500,
+                        background: isActive ? 'var(--text-primary)' : 'var(--bg-primary)',
+                        color: isActive ? 'var(--bg-primary)' : 'var(--text-secondary)',
                         border: isActive ? '1px solid var(--text-primary)' : '1px solid var(--border-subtle)',
                         cursor: 'pointer',
-                        textAlign: 'left',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                       }}
                     >
-                      <span>{fmt.title}</span>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+                        <FmtIcon size={14} />
+                        <span>{fmt.label}</span>
+                      </span>
                       {isActive && <Check size={14} />}
                     </button>
                   );
@@ -578,132 +733,60 @@ export default function CategoryFilters({
               </div>
             </div>
 
-            {/* Section 2: Color Palette */}
-            {onSelectFamily && (
-              <div>
-                <div className="mono-tag" style={{ color: 'var(--text-muted)', fontSize: '0.6875rem', marginBottom: '0.5rem' }}>
-                  COLOR HARMONY
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
-                  {COLOR_FAMILIES.map((family) => {
-                    const isActive = activeFamily === family.id;
-                    const count = colorCounts[family.id] ?? 0;
-                    return (
-                      <button
-                        key={family.id}
-                        onClick={() => onSelectFamily(family.id)}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '0.4rem',
-                          padding: '0.45rem 0.75rem',
-                          borderRadius: '999px',
-                          fontSize: '0.75rem',
-                          fontWeight: isActive ? 600 : 400,
-                          background: isActive ? 'var(--text-primary)' : 'var(--bg-surface-elevated)',
-                          color: isActive ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                          border: isActive ? '1px solid var(--text-primary)' : '1px solid var(--border-subtle)',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        {family.hex ? (
-                          <span
-                            style={{
-                              width: '10px',
-                              height: '10px',
-                              borderRadius: '50%',
-                              backgroundColor: family.hex,
-                              border: '1px solid rgba(128, 128, 128, 0.4)',
-                            }}
-                          />
-                        ) : (
-                          <span
-                            style={{
-                              width: '10px',
-                              height: '10px',
-                              borderRadius: '50%',
-                              background: 'conic-gradient(red, yellow, lime, aqua, blue, magenta, red)',
-                            }}
-                          />
-                        )}
-                        <span>{family.label}</span>
-                        {count > 0 && <span style={{ opacity: 0.6, fontSize: '0.6875rem' }}>({count})</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
             {/* Section 3: Curated Aesthetic Tags */}
             <div>
-              <div className="mono-tag" style={{ color: 'var(--text-muted)', fontSize: '0.6875rem', marginBottom: '0.5rem' }}>
-                CURATED AESTHETIC TAGS
+              <div className="mono-tag" style={{ color: 'var(--text-muted)', fontSize: '0.65rem', marginBottom: '0.5rem' }}>
+                CURATED TAGS
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                 {POPULAR_TAGS.map((tag) => {
                   const isTagActive = activeTag.toLowerCase() === tag.toLowerCase();
+                  const count = tagCounts[tag];
                   return (
                     <button
                       key={tag}
+                      type="button"
                       onClick={() => onSelectTag(isTagActive ? '' : tag)}
                       style={{
-                        padding: '0.35rem 0.65rem',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '0.3rem',
+                        padding: '0.38rem 0.65rem',
                         borderRadius: '8px',
                         fontSize: '0.75rem',
-                        background: isTagActive ? 'var(--text-primary)' : 'var(--bg-surface-elevated)',
-                        color: isTagActive ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                        border: isTagActive ? '1px solid var(--text-primary)' : '1px solid var(--border-subtle)',
+                        fontFamily: 'var(--font-mono)',
+                        background: isTagActive ? 'rgba(56, 189, 248, 0.16)' : 'var(--bg-primary)',
+                        color: isTagActive ? '#38bdf8' : 'var(--text-secondary)',
+                        border: isTagActive ? '1px solid rgba(56, 189, 248, 0.45)' : '1px solid var(--border-subtle)',
                         cursor: 'pointer',
                       }}
                     >
-                      #{tag}
+                      <span>#{tag}</span>
+                      {typeof count === 'number' && (
+                        <span style={{ fontSize: '0.625rem', opacity: 0.5 }}>{count}</span>
+                      )}
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            {/* Section 4: Actions Footer */}
+            {/* Section 4: Sticky Show CTA Footer */}
             <div
               style={{
                 display: 'flex',
                 gap: '0.75rem',
-                paddingTop: '0.5rem',
+                paddingTop: '0.65rem',
                 borderTop: '1px solid var(--border-subtle)',
               }}
             >
-              {onResetFilters && (
-                <button
-                  onClick={() => {
-                    onResetFilters();
-                    setIsDrawerOpen(false);
-                  }}
-                  style={{
-                    padding: '0.75rem 1rem',
-                    borderRadius: '12px',
-                    background: 'var(--bg-surface-elevated)',
-                    border: '1px solid var(--border-subtle)',
-                    color: 'var(--text-secondary)',
-                    fontSize: '0.8125rem',
-                    fontWeight: 500,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.4rem',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <RotateCcw size={14} />
-                  <span>Reset</span>
-                </button>
-              )}
-
               <button
+                type="button"
                 onClick={() => setIsDrawerOpen(false)}
                 style={{
                   flex: 1,
-                  padding: '0.75rem 1.25rem',
-                  borderRadius: '12px',
+                  padding: '0.8rem 1.25rem',
+                  borderRadius: '14px',
                   background: 'var(--text-primary)',
                   color: 'var(--bg-primary)',
                   border: 'none',
@@ -713,7 +796,7 @@ export default function CategoryFilters({
                   textAlign: 'center',
                 }}
               >
-                Show Wallpapers ({totalCount})
+                Show {totalCount.toLocaleString()} Wallpapers
               </button>
             </div>
           </div>

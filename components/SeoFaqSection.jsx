@@ -15,8 +15,8 @@ export default function SeoFaqSection() {
       {/* Part 1: Programmatic SEO Hub Directory */}
       <div className="seo-directory-card">
         <div className="seo-section-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Compass size={16} style={{ color: 'var(--text-secondary)' }} />
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+            <Compass size={16} style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
             <h2 className="seo-section-heading">Browse by Aesthetic &amp; Setup Theme</h2>
           </div>
           <Link href="/explore" className="seo-explore-link">
@@ -37,7 +37,7 @@ export default function SeoFaqSection() {
               href={`/category/${cat.id}`}
               className="seo-hub-item"
             >
-              <div>
+              <div className="seo-hub-text">
                 <div className="seo-hub-name">{cat.name}</div>
                 <div className="seo-hub-sub">{cat.headline}</div>
               </div>
@@ -49,7 +49,7 @@ export default function SeoFaqSection() {
         {/* Tag Hubs */}
         <div className="seo-tag-directory">
           <span
-            className="mono-tag"
+            className="mono-tag seo-tag-dir-label"
             style={{ color: 'var(--text-muted)', fontSize: '0.625rem', marginRight: '0.25rem' }}
           >
             TAG ARCHIVES:
@@ -64,8 +64,8 @@ export default function SeoFaqSection() {
 
       {/* Part 2: Semantic Overview & FAQ Accordion */}
       <div className="seo-faq-card">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-          <HelpCircle size={16} style={{ color: 'var(--text-secondary)' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', minWidth: 0 }}>
+          <HelpCircle size={16} style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
           <h2 className="seo-section-heading">Frequently Asked Questions</h2>
         </div>
         <p className="seo-section-desc" style={{ marginBottom: '1.25rem' }}>

@@ -6,7 +6,7 @@ export default function SiteFooter({ totalCount = 1368 }) {
       <div className="container">
         <div className="footer-grid">
           {/* Brand Column */}
-          <div>
+          <div className="footer-brand-col">
             <Link
               href="/"
               style={{
@@ -36,7 +36,7 @@ export default function SiteFooter({ totalCount = 1368 }) {
           </div>
 
           {/* Navigation Column */}
-          <div>
+          <div className="footer-links-col">
             <div className="mono-tag footer-col-title">COLLECTIONS</div>
             <ul className="footer-link-list">
               <li><Link href="/category/anime">Anime &amp; Japan</Link></li>
@@ -48,7 +48,7 @@ export default function SiteFooter({ totalCount = 1368 }) {
           </div>
 
           {/* Explore & Tags Column */}
-          <div>
+          <div className="footer-links-col">
             <div className="mono-tag footer-col-title">DISCOVERY</div>
             <ul className="footer-link-list">
               <li><Link href="/explore">Curated Anthologies</Link></li>
@@ -60,7 +60,7 @@ export default function SiteFooter({ totalCount = 1368 }) {
           </div>
 
           {/* Power Shortcuts Column */}
-          <div>
+          <div className="footer-shortcuts-col">
             <div className="mono-tag footer-col-title">SHORTCUTS</div>
             <ul className="footer-shortcut-list">
               <li><kbd>⌘K</kbd> <span>Spotlight Search</span></li>

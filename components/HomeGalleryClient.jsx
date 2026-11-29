@@ -7,6 +7,7 @@ import CategoryFilters from '@/components/CategoryFilters';
 import WallpaperGrid from '@/components/WallpaperGrid';
 import WallpaperViewer from '@/components/WallpaperViewer';
 import CommandPalette from '@/components/CommandPalette';
+import MobileBottomNav from '@/components/MobileBottomNav';
 import SeoFaqSection from '@/components/SeoFaqSection';
 import SiteFooter from '@/components/SiteFooter';
 import { WALLPAPERS } from '@/data/wallpapers';
@@ -40,6 +41,7 @@ export default function HomeGalleryClient({
   const [targetHex, setTargetHex] = useState('#2A5C8A');
   const [similarityThreshold, setSimilarityThreshold] = useState(35);
   const [density, setDensity] = useState('balanced');
+  const [mobileColumns, setMobileColumns] = useState(2);
   const [favoriteIds, setFavoriteIds] = useState([]);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [selectedWallpaper, setSelectedWallpaper] = useState(null);
@@ -57,10 +59,12 @@ export default function HomeGalleryClient({
     const qParam = params.get('q');
     const colorParam = params.get('color');
     const tagParam = params.get('tag');
+    const savedParam = params.get('saved');
     if (catParam) setCategory(catParam);
     if (natureParam) setNatureType(natureParam);
     if (qParam) setSearchQuery(qParam);
     if (tagParam) setActiveTag(tagParam);
+    if (savedParam === '1') setFavoritesOnly(true);
     if (colorParam) {
       setColorMode('family');
       setColorFamily(colorParam);
@@ -264,6 +268,10 @@ export default function HomeGalleryClient({
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenCommandPalette={() => setIsCommandOpen(true)}
+        favoritesCount={favoriteIds.length}
+        favoritesOnly={favoritesOnly}
+        onToggleFavoritesOnly={setFavoritesOnly}
+        onResetHome={resetAllFilters}
       />
 
       {/* Main Container with responsive clearance for pill header */}
@@ -307,6 +315,9 @@ export default function HomeGalleryClient({
             onToggleFavoritesOnly={setFavoritesOnly}
             favoritesCount={favoriteIds.length}
             totalCount={filteredWallpapers.length}
+            mobileColumns={mobileColumns}
+            onMobileColumnsChange={setMobileColumns}
+            hasActiveSearch={Boolean(searchQuery.trim())}
             colorMode={colorMode}
             onColorModeChange={setColorMode}
             activeFamily={colorFamily}
@@ -328,6 +339,7 @@ export default function HomeGalleryClient({
             onResetFilters={resetAllFilters}
             density={density}
             onDensityChange={setDensity}
+            mobileColumns={mobileColumns}
           />
 
           {/* Minimal Middle Line to Load More */}
@@ -464,6 +476,14 @@ export default function HomeGalleryClient({
 
       {/* Semantic Global Site Footer */}
       <SiteFooter totalCount={WALLPAPERS.length} />
+
+      {/* Mobile Floating Bottom Navigation Dock (<= 768px) */}
+      <MobileBottomNav
+        favoritesCount={favoriteIds.length}
+        favoritesOnly={favoritesOnly}
+        onSelectGallery={() => setFavoritesOnly(false)}
+        onSelectSaved={() => setFavoritesOnly(true)}
+      />
     </div>
   );
 }

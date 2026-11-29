@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import PaletteInspector from '@/components/PaletteInspector';
 import SiteFooter from '@/components/SiteFooter';
+import MobileBottomNav from '@/components/MobileBottomNav';
 import JsonLd from '@/components/JsonLd';
 import { getWallpaperBySlug, getRelatedWallpapers, getAllWallpapers } from '@/lib/wallpapers';
 import {
@@ -377,6 +378,7 @@ export default async function WallpaperDetailPage({ params }) {
         )}
       </main>
       <SiteFooter />
+      <MobileBottomNav />
     </div>
   );
 }

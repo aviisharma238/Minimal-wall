@@ -16,9 +16,21 @@ import {
   Laptop,
   Tablet,
   Check,
+  Clock,
+  Lock,
+  Flashlight,
+  Camera,
 } from 'lucide-react';
 import DeviceMockup from './DeviceMockup';
 import PaletteInspector from './PaletteInspector';
+import { getWallpaperAltText } from '@/lib/seo';
+
+const CROP_OPTIONS = [
+  { id: 'desktop_4k', label: 'Desktop 4K', sub: '3840 × 2160 • 16:9', badge: 'UHD', icon: Monitor },
+  { id: 'mobile', label: 'iPhone / Android', sub: '1170 × 2532 • 9:16 Crop', badge: '9:16', icon: Smartphone },
+  { id: 'ultrawide', label: 'Ultrawide Monitor', sub: '3440 × 1440 • 21:9', badge: '21:9', icon: Laptop },
+  { id: 'tablet', label: 'iPad & Tablet', sub: '2048 × 2732 • 4:3', badge: '4:3', icon: Tablet },
+];
 
 export default function WallpaperViewer({
   wallpaper,
@@ -31,13 +43,38 @@ export default function WallpaperViewer({
   const [mockupMode, setMockupMode] = useState('raw'); // 'raw' | 'macbook' | 'iphone'
   const [downloading, setDownloading] = useState(false);
   const [downloadProgressText, setDownloadProgressText] = useState('');
+  const [downloadedSuccess, setDownloadedSuccess] = useState(false);
   const [showDownloadMenu, setShowDownloadMenu] = useState(false);
   const [showWidgets, setShowWidgets] = useState(true);
+  const [lockscreenOverlay, setLockscreenOverlay] = useState(true);
+  const [timeStr, setTimeStr] = useState('09:41');
+  const [dateStr, setDateStr] = useState('Sunday, November 29');
+
   const downloadMenuRef = useRef(null);
+  const touchStartRef = useRef({ x: 0, y: 0 });
 
   const primaryColor = wallpaper?.dominantColors?.[0]?.hex || '#2A5C8A';
   const currentIndex = wallpaper ? allWallpapers.findIndex((w) => w.id === wallpaper.id) : -1;
-  const touchStartRef = useRef({ x: 0, y: 0 });
+
+  // Live Lockscreen Clock for Mobile Fullscreen Preview
+  useEffect(() => {
+    const updateClock = () => {
+      const now = new Date();
+      const h = now.getHours().toString().padStart(2, '0');
+      const m = now.getMinutes().toString().padStart(2, '0');
+      setTimeStr(`${h}:${m}`);
+      setDateStr(
+        now.toLocaleDateString('en-US', {
+          weekday: 'long',
+          month: 'long',
+          day: 'numeric',
+        })
+      );
+    };
+    updateClock();
+    const id = setInterval(updateClock, 30000);
+    return () => clearInterval(id);
+  }, []);
 
   const handleTouchStart = (e) => {
     if (e.touches && e.touches[0]) {
@@ -49,20 +86,15 @@ export default function WallpaperViewer({
   };
 
   const handleTouchEnd = (e) => {
+    if (showDownloadMenu) return;
     if (e.changedTouches && e.changedTouches[0]) {
       const deltaX = e.changedTouches[0].clientX - touchStartRef.current.x;
       const deltaY = e.changedTouches[0].clientY - touchStartRef.current.y;
 
-      // Horizontal swipe for next/prev wallpaper
       if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
-        if (deltaX < 0) {
-          navigateNext();
-        } else {
-          navigatePrev();
-        }
-      }
-      // Vertical swipe down to close
-      else if (deltaY > 80 && Math.abs(deltaY) > Math.abs(deltaX)) {
+        if (deltaX < 0) navigateNext();
+        else navigatePrev();
+      } else if (deltaY > 80 && Math.abs(deltaY) > Math.abs(deltaX)) {
         onClose();
       }
     }
@@ -94,19 +126,19 @@ export default function WallpaperViewer({
     const isIK = targetUrl?.startsWith('https://ik.imagekit.io');
 
     if (type === 'mobile') {
-      setDownloadProgressText('Formatting for Mobile...');
+      setDownloadProgressText('Formatting for Phone...');
       targetUrl = isIK
         ? `${wallpaper.urls.original}?tr=w-1170,h-2532,fo-auto,q-90,f-auto`
         : wallpaper.urls.original;
       filename = `${wallpaper.slug || 'wallpaper'}-mobile-1170x2532.jpg`;
     } else if (type === 'desktop_4k') {
-      setDownloadProgressText('Rendering 4K PC Wallpaper...');
+      setDownloadProgressText('Rendering 4K Desktop...');
       targetUrl = isIK
         ? `${wallpaper.urls.original}?tr=w-3840,h-2160,fo-auto,q-95,f-auto`
         : wallpaper.urls.original;
       filename = `${wallpaper.slug || 'wallpaper'}-pc-4k.jpg`;
     } else if (type === 'ultrawide') {
-      setDownloadProgressText('Formatting Ultrawide 21:9...');
+      setDownloadProgressText('Formatting Ultrawide...');
       targetUrl = isIK
         ? `${wallpaper.urls.original}?tr=w-3440,h-1440,fo-auto,q-95,f-auto`
         : wallpaper.urls.original;
@@ -118,7 +150,7 @@ export default function WallpaperViewer({
         : wallpaper.urls.original;
       filename = `${wallpaper.slug || 'wallpaper'}-tablet-2048x2732.jpg`;
     } else {
-      setDownloadProgressText('Downloading Master File...');
+      setDownloadProgressText('Saving Master File...');
     }
 
     try {
@@ -132,6 +164,8 @@ export default function WallpaperViewer({
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
+      setDownloadedSuccess(true);
+      setTimeout(() => setDownloadedSuccess(false), 2200);
     } catch (err) {
       window.open(targetUrl, '_blank');
     } finally {
@@ -142,7 +176,6 @@ export default function WallpaperViewer({
 
   const handleDownload = () => handleDownloadCrop('original');
 
-  // Close download menu on click outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (downloadMenuRef.current && !downloadMenuRef.current.contains(e.target)) {
@@ -159,11 +192,16 @@ export default function WallpaperViewer({
     if (!wallpaper) return;
 
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (showDownloadMenu) setShowDownloadMenu(false);
+        else onClose();
+      }
       if (e.key === 'ArrowRight') navigateNext();
       if (e.key === 'ArrowLeft') navigatePrev();
       if (e.key.toLowerCase() === 'm') {
-        setMockupMode((prev) => (prev === 'raw' ? 'macbook' : prev === 'macbook' ? 'iphone' : 'raw'));
+        setMockupMode((prev) =>
+          prev === 'raw' ? 'macbook' : prev === 'macbook' ? 'iphone' : 'raw'
+        );
       }
       if (e.key.toLowerCase() === 'f') {
         onToggleFavorite(wallpaper.id);
@@ -180,14 +218,21 @@ export default function WallpaperViewer({
       window.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'auto';
     };
-  }, [wallpaper, currentIndex]);
+  }, [wallpaper, currentIndex, showDownloadMenu]);
 
-  // Adjacent image preloading for instantaneous ← / → keyboard navigation
+  // Adjacent image preloading
   useEffect(() => {
-    if (!wallpaper || currentIndex < 0 || allWallpapers.length === 0 || typeof window === 'undefined') return;
+    if (
+      !wallpaper ||
+      currentIndex < 0 ||
+      allWallpapers.length === 0 ||
+      typeof window === 'undefined'
+    )
+      return;
 
     const nextItem = allWallpapers[currentIndex + 1] || allWallpapers[0];
-    const prevItem = allWallpapers[currentIndex - 1] || allWallpapers[allWallpapers.length - 1];
+    const prevItem =
+      allWallpapers[currentIndex - 1] || allWallpapers[allWallpapers.length - 1];
 
     if (nextItem?.urls?.preview) {
       const nextImg = new Image();
@@ -201,720 +246,439 @@ export default function WallpaperViewer({
 
   if (!wallpaper) return null;
 
-  return (
-    <div
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 100,
-        backgroundColor: 'var(--modal-backdrop)',
-        backdropFilter: 'blur(28px)',
-        WebkitBackdropFilter: 'blur(28px)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        padding: '1rem',
-        overflowY: 'auto',
-      }}
-    >
-      {/* Dynamic Ambient Bloom Halo derived from wallpaper primary dominant color */}
-      <div
-        style={{
-          position: 'fixed',
-          top: '50%',
-          left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: '65vw',
-          height: '65vh',
-          borderRadius: '50%',
-          backgroundColor: primaryColor,
-          filter: 'blur(130px)',
-          opacity: 0.22,
-          pointerEvents: 'none',
-          zIndex: 0,
-          transition: 'background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
-        }}
-      />
-
-      {/* Top Bar: Title, Device Switcher, Actions & Close */}
-      <div
-        className="viewer-top-bar"
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '0.75rem',
-          maxWidth: '1560px',
-          width: '100%',
-          margin: '0 auto',
-        }}
-      >
-        <div className="viewer-title-box" style={{ minWidth: 0, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-            <h2
-              className="viewer-title-heading"
-              style={{
-                fontSize: '1.15rem',
-                fontWeight: 500,
-                letterSpacing: '-0.01em',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {wallpaper.title}
-            </h2>
-            <span
-              className="mono-tag"
-              style={{
-                padding: '0.2rem 0.5rem',
-                borderRadius: '6px',
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--text-secondary)',
-                flexShrink: 0,
-              }}
-            >
-              {wallpaper.resolutionBadge}
-            </span>
-            {wallpaper.dimensions?.badge && (
-              <span
-                className="mono-tag viewer-desktop-badge"
-                style={{
-                  padding: '0.2rem 0.5rem',
-                  borderRadius: '6px',
-                  background: 'var(--bg-surface-elevated)',
-                  color: 'var(--text-muted)',
-                  flexShrink: 0,
-                }}
-              >
-                {wallpaper.dimensions.badge}
-              </span>
-            )}
-          </div>
-          <div
-            className="mono-tag"
-            style={{
-              color: 'var(--text-muted)',
-              marginTop: '0.2rem',
-              display: 'flex',
-              gap: '0.4rem',
-              fontSize: '0.625rem',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
+  const renderCropButtons = () => (
+    <>
+      {CROP_OPTIONS.map((opt) => {
+        const Icon = opt.icon;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => handleDownloadCrop(opt.id)}
+            className="viewer-crop-option"
           >
-            <span>{wallpaper.category.toUpperCase()}</span>
-            {wallpaper.natureType && <span>• {wallpaper.natureType.toUpperCase()}</span>}
-            <span>• {wallpaper.colorFamily.toUpperCase()}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+              <Icon size={15} style={{ color: 'var(--text-secondary)' }} />
+              <div>
+                <div style={{ fontSize: '0.8125rem', fontWeight: 500 }}>{opt.label}</div>
+                <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
+                  {opt.sub}
+                </div>
+              </div>
+            </div>
+            <span className="mono-tag viewer-crop-badge">{opt.badge}</span>
+          </button>
+        );
+      })}
+
+      <div style={{ height: '1px', backgroundColor: 'var(--border-subtle)', margin: '0.2rem 0' }} />
+
+      <button
+        type="button"
+        onClick={() => handleDownloadCrop('original')}
+        className="viewer-crop-option"
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <Sparkles size={15} style={{ color: 'var(--text-primary)' }} />
+          <div>
+            <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Master Original</div>
+            <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
+              {wallpaper.dimensions?.width} × {wallpaper.dimensions?.height} • Full Quality
+            </div>
+          </div>
+        </div>
+        <span
+          className="mono-tag"
+          style={{
+            fontSize: '0.6rem',
+            padding: '0.15rem 0.35rem',
+            borderRadius: '4px',
+            background: 'var(--text-primary)',
+            color: 'var(--bg-primary)',
+          }}
+        >
+          RAW
+        </span>
+      </button>
+    </>
+  );
+
+  return (
+    <div onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} className="viewer-root">
+      {/* ==================== DESKTOP LIGHTBOX STAGE (> 640px) ==================== */}
+      <div className="viewer-desktop-shell">
+        <div
+          style={{
+            position: 'fixed',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '65vw',
+            height: '65vh',
+            borderRadius: '50%',
+            backgroundColor: primaryColor,
+            filter: 'blur(130px)',
+            opacity: 0.22,
+            pointerEvents: 'none',
+            zIndex: 0,
+            transition: 'background-color 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+          }}
+        />
+
+        {/* Desktop Top Bar */}
+        <div className="viewer-top-bar">
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
+              <h2 className="viewer-title-heading">{wallpaper.title}</h2>
+              <span className="mono-tag viewer-res-pill">{wallpaper.resolutionBadge}</span>
+              {wallpaper.dimensions?.badge && (
+                <span className="mono-tag viewer-sub-pill">{wallpaper.dimensions.badge}</span>
+              )}
+            </div>
+            <div className="mono-tag viewer-meta-line">
+              <span>{wallpaper.category.toUpperCase()}</span>
+              {wallpaper.natureType && <span>• {wallpaper.natureType.toUpperCase()}</span>}
+              <span>• {wallpaper.colorFamily.toUpperCase()}</span>
+            </div>
+          </div>
+
+          <div className="viewer-mockup-switcher">
+            <button
+              type="button"
+              onClick={() => setMockupMode('raw')}
+              title="Raw Artwork (Press M to toggle)"
+              className={`viewer-switcher-btn ${
+                mockupMode === 'raw' ? 'viewer-switcher-btn--active' : ''
+              }`}
+            >
+              <ImageIcon size={14} />
+              <span>Artwork</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMockupMode('macbook')}
+              title="MacBook Mockup"
+              className={`viewer-switcher-btn ${
+                mockupMode === 'macbook' ? 'viewer-switcher-btn--active' : ''
+              }`}
+            >
+              <Monitor size={14} />
+              <span>Desktop</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMockupMode('iphone')}
+              title="iPhone Mockup"
+              className={`viewer-switcher-btn ${
+                mockupMode === 'iphone' ? 'viewer-switcher-btn--active' : ''
+              }`}
+            >
+              <Smartphone size={14} />
+              <span>Mobile</span>
+            </button>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            <button
+              type="button"
+              onClick={() => onToggleFavorite(wallpaper.id)}
+              aria-label="Save to favorites (Press F)"
+              title="Save to favorites (F)"
+              className="viewer-circle-btn"
+              style={{ color: isFavorite ? '#EF4444' : 'var(--text-primary)' }}
+            >
+              <Heart size={18} fill={isFavorite ? '#EF4444' : 'none'} />
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close viewer (Esc)"
+              title="Close (Esc)"
+              className="viewer-circle-btn"
+            >
+              <X size={18} />
+            </button>
           </div>
         </div>
 
-        {/* Device Mockup Mode Switcher */}
+        {/* Desktop Canvas + Nav Arrows */}
         <div
-          className="viewer-mockup-switcher"
           style={{
-            display: 'inline-flex',
-            padding: '0.2rem',
-            borderRadius: '10px',
-            background: 'var(--bg-surface)',
-            border: '1px solid var(--border-subtle)',
-            gap: '0.2rem',
-            boxShadow: 'var(--card-shadow)',
-            flexShrink: 0,
+            position: 'relative',
+            zIndex: 10,
+            maxWidth: '1560px',
+            width: '100%',
+            margin: '1.25rem auto',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <button
-            onClick={() => setMockupMode('raw')}
-            title="Raw Artwork (Press M to toggle)"
-            className="viewer-switcher-btn"
-            style={{
-              padding: '0.35rem 0.65rem',
-              borderRadius: '7px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              fontSize: '0.75rem',
-              background: mockupMode === 'raw' ? 'var(--bg-surface-elevated)' : 'transparent',
-              color: mockupMode === 'raw' ? 'var(--text-primary)' : 'var(--text-muted)',
-              fontWeight: mockupMode === 'raw' ? 500 : 400,
-            }}
+            type="button"
+            onClick={navigatePrev}
+            aria-label="Previous wallpaper (←)"
+            title="Previous (←)"
+            className="viewer-nav-btn"
+            style={{ left: 0 }}
           >
-            <ImageIcon size={14} />
-            <span className="viewer-switcher-label">Artwork</span>
+            <ChevronLeft size={20} />
           </button>
 
-          <button
-            onClick={() => setMockupMode('macbook')}
-            title="MacBook Mockup"
-            className="viewer-switcher-btn"
-            style={{
-              padding: '0.35rem 0.65rem',
-              borderRadius: '7px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              fontSize: '0.75rem',
-              background: mockupMode === 'macbook' ? 'var(--bg-surface-elevated)' : 'transparent',
-              color: mockupMode === 'macbook' ? 'var(--text-primary)' : 'var(--text-muted)',
-              fontWeight: mockupMode === 'macbook' ? 500 : 400,
-            }}
-          >
-            <Monitor size={14} />
-            <span className="viewer-switcher-label">Desktop</span>
-          </button>
-
-          <button
-            onClick={() => setMockupMode('iphone')}
-            title="iPhone Mockup"
-            className="viewer-switcher-btn"
-            style={{
-              padding: '0.35rem 0.65rem',
-              borderRadius: '7px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              fontSize: '0.75rem',
-              background: mockupMode === 'iphone' ? 'var(--bg-surface-elevated)' : 'transparent',
-              color: mockupMode === 'iphone' ? 'var(--text-primary)' : 'var(--text-muted)',
-              fontWeight: mockupMode === 'iphone' ? 500 : 400,
-            }}
-          >
-            <Smartphone size={14} />
-            <span className="viewer-switcher-label">Mobile</span>
-          </button>
-        </div>
-
-        {/* Right Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <button
-            onClick={() => onToggleFavorite(wallpaper.id)}
-            aria-label="Save to favorites (Press F)"
-            title="Save to favorites (F)"
-            style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              color: isFavorite ? '#EF4444' : 'var(--text-primary)',
-            }}
-          >
-            <Heart size={18} fill={isFavorite ? '#EF4444' : 'none'} />
-          </button>
-
-          <button
-            onClick={onClose}
-            aria-label="Close viewer (Esc)"
-            title="Close (Esc)"
-            style={{
-              width: '38px',
-              height: '38px',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <X size={18} />
-          </button>
-        </div>
-      </div>
-
-      {/* Main Canvas & Navigation Arrows */}
-      <div
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          maxWidth: '1560px',
-          width: '100%',
-          margin: '1.25rem auto',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-      >
-        {/* Left Arrow */}
-        <button
-          onClick={navigatePrev}
-          aria-label="Previous wallpaper (← or swipe right)"
-          title="Previous (←)"
-          className="viewer-nav-btn"
-          style={{ left: 0 }}
-        >
-          <ChevronLeft size={20} />
-        </button>
-
-        {/* Center Mockup / Artwork */}
-        <div className="viewer-canvas-pad">
-          <DeviceMockup
-            wallpaper={wallpaper}
-            mode={mockupMode}
-            showWidgets={showWidgets}
-            onToggleWidgets={() => setShowWidgets(!showWidgets)}
-          />
-        </div>
-
-        {/* Right Arrow */}
-        <button
-          onClick={navigateNext}
-          aria-label="Next wallpaper (→ or swipe left)"
-          title="Next (→)"
-          className="viewer-nav-btn"
-          style={{ right: 0 }}
-        >
-          <ChevronRight size={20} />
-        </button>
-      </div>
-
-      {/* Bottom Bar: Color Palette & Download */}
-      <div
-        className="viewer-bottom-bar"
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          maxWidth: '1560px',
-          width: '100%',
-          margin: '0 auto',
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          gap: '1rem',
-          paddingTop: '0.75rem',
-          borderTop: '1px solid var(--border-subtle)',
-        }}
-      >
-        <PaletteInspector dominantColors={wallpaper.dominantColors} />
-
-        <div className="viewer-bottom-actions" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <div
-            className="mono-tag desktop-only-hints"
-            style={{
-              color: 'var(--text-muted)',
-              fontSize: '0.65rem',
-              display: 'flex',
-              gap: '0.6rem',
-              marginRight: '0.5rem',
-            }}
-          >
-            <span>[← / →] NAV</span>
-            <span>[M] MOCKUP</span>
-            <span>[F] FAV</span>
-            <span>[D] SAVE</span>
+          <div className="viewer-canvas-pad">
+            <DeviceMockup
+              wallpaper={wallpaper}
+              mode={mockupMode}
+              showWidgets={showWidgets}
+              onToggleWidgets={() => setShowWidgets(!showWidgets)}
+            />
           </div>
 
-          <a
-            href={`/wallpaper/${wallpaper.slug}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="viewer-permalink-btn"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.4rem',
-              padding: '0.65rem 0.95rem',
-              borderRadius: '9px',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border-subtle)',
-              fontSize: '0.8125rem',
-              fontWeight: 500,
-              color: 'var(--text-secondary)',
-              flexShrink: 0,
-            }}
+          <button
+            type="button"
+            onClick={navigateNext}
+            aria-label="Next wallpaper (→)"
+            title="Next (→)"
+            className="viewer-nav-btn"
+            style={{ right: 0 }}
           >
-            <ExternalLink size={14} />
-            <span className="desktop-only-hints">Permalink</span>
-          </a>
+            <ChevronRight size={20} />
+          </button>
+        </div>
 
-          {/* Split Multi-Resolution Download Button & Dropdown */}
-          <div ref={downloadMenuRef} className="viewer-download-container" style={{ position: 'relative' }}>
-            <div
-              className="viewer-download-button-wrapper desktop-only-download"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                borderRadius: '10px',
-                background: 'var(--text-primary)',
-                color: 'var(--bg-primary)',
-                overflow: 'hidden',
-                boxShadow: '0 4px 14px -2px rgba(0, 0, 0, 0.25)',
-              }}
+        {/* Desktop Bottom Bar */}
+        <div className="viewer-bottom-bar">
+          <PaletteInspector dominantColors={wallpaper.dominantColors} />
+
+          <div className="viewer-bottom-actions">
+            <div className="mono-tag desktop-only-hints viewer-kbd-hints">
+              <span>[← / →] NAV</span>
+              <span>[M] MOCKUP</span>
+              <span>[F] FAV</span>
+              <span>[D] SAVE</span>
+            </div>
+
+            <a
+              href={`/wallpaper/${wallpaper.slug}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="viewer-permalink-btn"
             >
-              <button
-                onClick={handleDownload}
-                disabled={downloading}
-                title="Download original file (Press D)"
-                className="viewer-download-main-btn"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  padding: '0.65rem 1rem 0.65rem 1.15rem',
-                  fontSize: '0.8125rem',
-                  fontWeight: 500,
-                  cursor: downloading ? 'wait' : 'pointer',
-                  border: 'none',
-                  background: 'transparent',
-                  color: 'inherit',
-                  transition: 'opacity 0.15s ease',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <Download size={15} />
-                <span>
-                  {downloading
-                    ? downloadProgressText || 'Downloading...'
-                    : `Download ${wallpaper.resolutionBadge || 'Original'}`}
-                </span>
-              </button>
+              <ExternalLink size={14} />
+              <span>Permalink</span>
+            </a>
 
-              <div
-                style={{
-                  width: '1px',
-                  height: '20px',
-                  backgroundColor: 'rgba(128, 128, 128, 0.3)',
-                }}
-              />
-
-              <button
-                onClick={() => setShowDownloadMenu((prev) => !prev)}
-                disabled={downloading}
-                aria-label="Choose tailored resolution"
-                title="Choose device resolution"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '0.65rem 0.65rem',
-                  cursor: 'pointer',
-                  border: 'none',
-                  background: 'transparent',
-                  color: 'inherit',
-                  transition: 'background-color 0.15s ease',
-                }}
-              >
-                <ChevronDown
-                  size={14}
-                  style={{
-                    transform: showDownloadMenu ? 'rotate(180deg)' : 'none',
-                    transition: 'transform 0.2s ease',
-                  }}
-                />
-              </button>
-            </div>
-
-            {/* Mobile Dual Action Buttons */}
-            <div className="viewer-mobile-download-row">
-              <button
-                onClick={() => handleDownloadCrop('desktop_4k')}
-                disabled={downloading}
-                className="viewer-mobile-pc-btn"
-                title="Download 4K 16:9 for PC"
-              >
-                <Monitor size={15} />
-                <span>Download for PC (4K)</span>
-              </button>
-              <button
-                onClick={() => setShowDownloadMenu((prev) => !prev)}
-                disabled={downloading}
-                className="viewer-mobile-options-btn"
-                aria-label="Other device resolutions"
-                title="More formats"
-              >
-                <span>Options</span>
-                <ChevronDown
-                  size={14}
-                  style={{
-                    transform: showDownloadMenu ? 'rotate(180deg)' : 'none',
-                    transition: 'transform 0.2s ease',
-                  }}
-                />
-              </button>
-            </div>
-
-            {/* Floating Device Crop Menu / Mobile Bottom Sheet */}
-            {showDownloadMenu && (
-              <div
-                className="viewer-device-menu"
-                style={{
-                  position: 'absolute',
-                  bottom: 'calc(100% + 8px)',
-                  right: 0,
-                  width: '280px',
-                  backgroundColor: 'var(--bg-surface)',
-                  borderRadius: '14px',
-                  border: '1px solid var(--border-subtle)',
-                  boxShadow: '0 20px 50px -10px rgba(0, 0, 0, 0.4)',
-                  padding: '0.5rem',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.25rem',
-                  zIndex: 50,
-                  animation: 'cmdScaleUp 0.15s cubic-bezier(0.16, 1, 0.3, 1)',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.4rem 0.6rem 0.35rem',
-                    borderBottom: '1px solid var(--border-subtle)',
-                    marginBottom: '0.25rem',
-                  }}
+            <div ref={downloadMenuRef} style={{ position: 'relative' }}>
+              <div className="viewer-split-dl">
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  disabled={downloading}
+                  title="Download original file (Press D)"
+                  className="viewer-split-dl-main"
                 >
-                  <span
+                  {downloadedSuccess ? <Check size={15} /> : <Download size={15} />}
+                  <span>
+                    {downloading
+                      ? downloadProgressText || 'Downloading...'
+                      : downloadedSuccess
+                      ? 'Saved!'
+                      : `Download ${wallpaper.resolutionBadge || 'Original'}`}
+                  </span>
+                </button>
+
+                <div className="viewer-split-divider" />
+
+                <button
+                  type="button"
+                  onClick={() => setShowDownloadMenu((prev) => !prev)}
+                  disabled={downloading}
+                  aria-label="Choose tailored resolution"
+                  title="Choose device resolution"
+                  className="viewer-split-dl-toggle"
+                >
+                  <ChevronDown
+                    size={14}
+                    style={{
+                      transform: showDownloadMenu ? 'rotate(180deg)' : 'none',
+                      transition: 'transform 0.2s ease',
+                    }}
+                  />
+                </button>
+              </div>
+
+              {showDownloadMenu && (
+                <div className="viewer-desktop-dropdown">
+                  <div
                     className="mono-tag"
                     style={{
+                      padding: '0.35rem 0.6rem',
                       color: 'var(--text-muted)',
                       fontSize: '0.625rem',
+                      borderBottom: '1px solid var(--border-subtle)',
+                      marginBottom: '0.2rem',
                     }}
                   >
                     TAILORED DEVICE CROPS
-                  </span>
-                  <button
-                    onClick={() => setShowDownloadMenu(false)}
-                    className="mobile-only-close"
-                    style={{
-                      border: 'none',
-                      background: 'none',
-                      cursor: 'pointer',
-                      color: 'var(--text-muted)',
-                      padding: '2px',
-                    }}
-                  >
-                    <X size={14} />
-                  </button>
+                  </div>
+                  {renderCropButtons()}
                 </div>
-
-                <button
-                  onClick={() => handleDownloadCrop('desktop_4k')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.55rem 0.75rem',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-primary)',
-                    textAlign: 'left',
-                    transition: 'background 0.12s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-hover)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <Monitor size={15} style={{ color: 'var(--text-secondary)' }} />
-                    <div>
-                      <div style={{ fontSize: '0.8125rem', fontWeight: 500 }}>Desktop 4K</div>
-                      <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
-                        3840 × 2160 • 16:9
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    className="mono-tag"
-                    style={{
-                      fontSize: '0.6rem',
-                      padding: '0.15rem 0.35rem',
-                      borderRadius: '4px',
-                      background: 'var(--bg-surface-elevated)',
-                      color: 'var(--text-muted)',
-                    }}
-                  >
-                    UHD
-                  </span>
-                </button>
-
-                <button
-                  onClick={() => handleDownloadCrop('mobile')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.55rem 0.75rem',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-primary)',
-                    textAlign: 'left',
-                    transition: 'background 0.12s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-hover)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <Smartphone size={15} style={{ color: 'var(--text-secondary)' }} />
-                    <div>
-                      <div style={{ fontSize: '0.8125rem', fontWeight: 500 }}>iPhone / Android</div>
-                      <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
-                        1170 × 2532 • 9:16 Crop
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    className="mono-tag"
-                    style={{
-                      fontSize: '0.6rem',
-                      padding: '0.15rem 0.35rem',
-                      borderRadius: '4px',
-                      background: 'var(--bg-surface-elevated)',
-                      color: 'var(--text-muted)',
-                    }}
-                  >
-                    9:16
-                  </span>
-                </button>
-
-                <button
-                  onClick={() => handleDownloadCrop('ultrawide')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.55rem 0.75rem',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-primary)',
-                    textAlign: 'left',
-                    transition: 'background 0.12s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-hover)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <Laptop size={15} style={{ color: 'var(--text-secondary)' }} />
-                    <div>
-                      <div style={{ fontSize: '0.8125rem', fontWeight: 500 }}>Ultrawide Monitor</div>
-                      <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
-                        3440 × 1440 • 21:9
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    className="mono-tag"
-                    style={{
-                      fontSize: '0.6rem',
-                      padding: '0.15rem 0.35rem',
-                      borderRadius: '4px',
-                      background: 'var(--bg-surface-elevated)',
-                      color: 'var(--text-muted)',
-                    }}
-                  >
-                    21:9
-                  </span>
-                </button>
-
-                <button
-                  onClick={() => handleDownloadCrop('tablet')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.55rem 0.75rem',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-primary)',
-                    textAlign: 'left',
-                    transition: 'background 0.12s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-hover)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <Tablet size={15} style={{ color: 'var(--text-secondary)' }} />
-                    <div>
-                      <div style={{ fontSize: '0.8125rem', fontWeight: 500 }}>iPad & Tablet</div>
-                      <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
-                        2048 × 2732 • 4:3
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    className="mono-tag"
-                    style={{
-                      fontSize: '0.6rem',
-                      padding: '0.15rem 0.35rem',
-                      borderRadius: '4px',
-                      background: 'var(--bg-surface-elevated)',
-                      color: 'var(--text-muted)',
-                    }}
-                  >
-                    4:3
-                  </span>
-                </button>
-
-                <div
-                  style={{
-                    height: '1px',
-                    backgroundColor: 'var(--border-subtle)',
-                    margin: '0.2rem 0',
-                  }}
-                />
-
-                <button
-                  onClick={() => handleDownloadCrop('original')}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.55rem 0.75rem',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    background: 'transparent',
-                    border: 'none',
-                    color: 'var(--text-primary)',
-                    textAlign: 'left',
-                    transition: 'background 0.12s ease',
-                  }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = 'var(--bg-hover)')}
-                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                    <Sparkles size={15} style={{ color: 'var(--text-primary)' }} />
-                    <div>
-                      <div style={{ fontSize: '0.8125rem', fontWeight: 600 }}>Master Original</div>
-                      <div style={{ fontSize: '0.6875rem', color: 'var(--text-muted)' }}>
-                        {wallpaper.dimensions?.width} × {wallpaper.dimensions?.height} • Full Quality
-                      </div>
-                    </div>
-                  </div>
-                  <span
-                    className="mono-tag"
-                    style={{
-                      fontSize: '0.6rem',
-                      padding: '0.15rem 0.35rem',
-                      borderRadius: '4px',
-                      background: 'var(--text-primary)',
-                      color: 'var(--bg-primary)',
-                    }}
-                  >
-                    RAW
-                  </span>
-                </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* ==================== MOBILE FULLSCREEN LOCKSCREEN PREVIEW (<= 640px) ==================== */}
+      <div className="viewer-mobile-lockscreen-shell">
+        {/* Full-bleed Edge-to-Edge Artwork */}
+        <img
+          src={wallpaper.urls.preview || wallpaper.urls.original}
+          alt={getWallpaperAltText(wallpaper)}
+          className="mobile-preview-bg"
+        />
+
+        {/* Top Controls: Close + Live Lockscreen Clock Toggle */}
+        <div className="mobile-preview-top">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close preview"
+            className="mobile-preview-circle"
+          >
+            <X size={17} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setLockscreenOverlay((prev) => !prev)}
+            className={`mobile-lockscreen-toggle ${
+              lockscreenOverlay ? 'mobile-lockscreen-toggle--on' : ''
+            }`}
+          >
+            <Clock size={13} />
+            <span>{lockscreenOverlay ? 'Lockscreen On' : 'Preview Clock'}</span>
+          </button>
+        </div>
+
+        {/* Center Lockscreen Time & Date Overlay */}
+        {lockscreenOverlay && (
+          <div className="mobile-lockscreen-clock">
+            <div className="mobile-lockscreen-date">
+              <Lock size={11} />
+              <span>{dateStr}</span>
+            </div>
+            <div className="mobile-lockscreen-time">{timeStr}</div>
+          </div>
+        )}
+
+        {/* Bottom Lockscreen Icons & Frosted Action Dock */}
+        <div className="mobile-preview-bottom">
+          {lockscreenOverlay && (
+            <div className="mobile-lockscreen-shortcuts" aria-hidden="true">
+              <div className="mobile-shortcut-circle">
+                <Flashlight size={16} />
+              </div>
+              <div className="mobile-shortcut-circle">
+                <Camera size={16} />
+              </div>
+            </div>
+          )}
+
+          <div className="mobile-preview-dock">
+            <div className="mobile-preview-dock-header">
+              <div style={{ minWidth: 0 }}>
+                <h2 className="mobile-preview-title">{wallpaper.title}</h2>
+                <p className="mobile-preview-meta">
+                  {wallpaper.category} • {wallpaper.dimensions?.width}×{wallpaper.dimensions?.height}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onToggleFavorite(wallpaper.id)}
+                aria-label="Favorite wallpaper"
+                className="mobile-preview-fav"
+              >
+                <Heart
+                  size={17}
+                  fill={isFavorite ? '#EF4444' : 'none'}
+                  color={isFavorite ? '#EF4444' : '#e4e4e7'}
+                />
+              </button>
+            </div>
+
+            <div className="mobile-preview-actions">
+              <button
+                type="button"
+                onClick={() => handleDownloadCrop('mobile')}
+                disabled={downloading}
+                className="mobile-preview-dl-btn"
+              >
+                {downloadedSuccess ? (
+                  <>
+                    <Check size={15} color="#059669" />
+                    <span>Saved to Photos</span>
+                  </>
+                ) : downloading ? (
+                  <span>{downloadProgressText || 'Saving...'}</span>
+                ) : (
+                  <>
+                    <Download size={15} />
+                    <span>Download Phone 9:16</span>
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowDownloadMenu((prev) => !prev)}
+                disabled={downloading}
+                className="mobile-preview-sizes-btn"
+              >
+                <span>Sizes</span>
+                <ChevronDown size={13} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Device Crop Bottom Sheet */}
+        {showDownloadMenu && (
+          <div
+            className="mobile-crop-sheet-backdrop"
+            onClick={() => setShowDownloadMenu(false)}
+          >
+            <div className="mobile-crop-sheet" onClick={(e) => e.stopPropagation()}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  paddingBottom: '0.5rem',
+                  marginBottom: '0.35rem',
+                  borderBottom: '1px solid var(--border-subtle)',
+                }}
+              >
+                <span className="mono-tag" style={{ color: 'var(--text-muted)', fontSize: '0.625rem' }}>
+                  TAILORED DEVICE CROPS
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowDownloadMenu(false)}
+                  aria-label="Close crop menu"
+                  style={{ color: 'var(--text-muted)', padding: '2px' }}
+                >
+                  <X size={15} />
+                </button>
+              </div>
+              {renderCropButtons()}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
