@@ -1,12 +1,24 @@
 import Link from 'next/link';
 import Header from '@/components/Header';
+import SiteFooter from '@/components/SiteFooter';
+import JsonLd from '@/components/JsonLd';
 import { WALLPAPERS } from '@/data/wallpapers';
-import { Compass, Sparkles, Mountain, Moon, Flame } from 'lucide-react';
+import { SITE_URL, buildBreadcrumbJsonLd } from '@/lib/seo';
 
 export const metadata = {
   title: 'Curated Anthologies & Collections',
   description:
     'Explore handpicked visual minimal wallpaper spaces grouped by natural geometry, OLED contrast, and chromatic harmony.',
+  alternates: {
+    canonical: `${SITE_URL}/explore`,
+  },
+  openGraph: {
+    title: 'Curated Minimalist Wallpaper Anthologies | minimal.wall',
+    description:
+      'Handpicked visual minimal wallpaper spaces grouped by natural geometry, OLED contrast, and chromatic harmony.',
+    url: `${SITE_URL}/explore`,
+    images: [`${SITE_URL}/api/og?title=Curated+Anthologies&subtitle=Explore+Minimal+Themes`],
+  },
 };
 
 const CURATED_COLLECTIONS = [
@@ -45,8 +57,14 @@ const CURATED_COLLECTIONS = [
 ];
 
 export default function ExplorePage() {
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: 'Home', url: SITE_URL },
+    { name: 'Explore Anthologies', url: `${SITE_URL}/explore` },
+  ]);
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <JsonLd data={breadcrumbJsonLd} />
       <Header />
 
       <main className="container main-content" style={{ paddingBottom: '4rem' }}>
@@ -149,6 +167,7 @@ export default function ExplorePage() {
           ))}
         </div>
       </main>
+      <SiteFooter totalCount={WALLPAPERS.length} />
     </div>
   );
 }

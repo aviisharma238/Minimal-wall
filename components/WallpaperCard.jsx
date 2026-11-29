@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Heart } from 'lucide-react';
+import { getWallpaperAltText } from '@/lib/seo';
 
 export default function WallpaperCard({
   wallpaper,
@@ -86,7 +87,8 @@ export default function WallpaperCard({
       {/* Background Image (Optimized Thumbnail Tier with Async Decoding) */}
       <img
         src={wallpaper.urls.thumbnail}
-        alt={wallpaper.title}
+        alt={getWallpaperAltText(wallpaper)}
+        title={`${wallpaper.title} (${wallpaper.resolutionBadge || '4K'})`}
         loading={isAboveFold ? 'eager' : 'lazy'}
         fetchPriority={isAboveFold ? 'high' : 'low'}
         decoding="async"

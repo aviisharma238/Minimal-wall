@@ -2,10 +2,17 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Header from '@/components/Header';
 import PaletteInspector from '@/components/PaletteInspector';
+import SiteFooter from '@/components/SiteFooter';
+import JsonLd from '@/components/JsonLd';
 import { getWallpaperBySlug, getRelatedWallpapers, getAllWallpapers } from '@/lib/wallpapers';
-import { ArrowLeft, Download, ExternalLink, Sparkles, Monitor, Smartphone } from 'lucide-react';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://minimal-wall.vercel.app';
+import {
+  SITE_URL,
+  CATEGORY_SEO,
+  getWallpaperAltText,
+  buildWallpaperJsonLd,
+  buildBreadcrumbJsonLd,
+} from '@/lib/seo';
+import { ArrowLeft, Download, Sparkles, Monitor, Smartphone } from 'lucide-react';
 
 export async function generateStaticParams() {
   const wallpapers = await getAllWallpapers();
@@ -20,13 +27,15 @@ export async function generateMetadata({ params }) {
   const wallpaper = await getWallpaperBySlug(params.slug);
   if (!wallpaper) return { title: 'Wallpaper Not Found' };
 
-  const title = `${wallpaper.title} — Minimal 4K Aesthetic Wallpaper`;
-  const description = `Download ${wallpaper.title} minimal wallpaper in ${wallpaper.resolutionBadge}. Color palette: ${wallpaper.colorFamily}. Optimized for desktop and mobile displays.`;
+  const title = `${wallpaper.title} — Minimal ${wallpaper.resolutionBadge || '4K'} Aesthetic Wallpaper`;
+  const description = `Download ${wallpaper.title} minimal wallpaper in ${wallpaper.resolutionBadge}. Style: ${wallpaper.category}. Color palette: ${wallpaper.colorFamily}. Optimized for desktop, ultrawide, and mobile displays.`;
   const imgUrl = wallpaper.urls.preview || wallpaper.urls.original || wallpaper.urls.thumbnail;
+  const altText = getWallpaperAltText(wallpaper);
 
   return {
     title,
     description,
+    keywords: [wallpaper.title, ...(wallpaper.tags || []), `${wallpaper.category} wallpaper 4k`, 'minimalist wallpaper'],
     alternates: {
       canonical: `${SITE_URL}/wallpaper/${wallpaper.slug}`,
     },
@@ -41,7 +50,7 @@ export async function generateMetadata({ params }) {
           url: imgUrl,
           width: wallpaper.dimensions?.width || 1920,
           height: wallpaper.dimensions?.height || 1080,
-          alt: wallpaper.title,
+          alt: altText,
         },
       ],
     },
@@ -59,45 +68,44 @@ export default async function WallpaperDetailPage({ params }) {
   if (!wallpaper) notFound();
 
   const related = await getRelatedWallpapers(wallpaper, 8);
+  const categoryName = CATEGORY_SEO[wallpaper.category]?.name || wallpaper.category;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'ImageObject',
-    name: wallpaper.title,
-    caption: wallpaper.title,
-    contentUrl: wallpaper.urls.original,
-    thumbnailUrl: wallpaper.urls.thumbnail,
-    width: wallpaper.dimensions?.width,
-    height: wallpaper.dimensions?.height,
-    keywords: wallpaper.tags?.join(', '),
-  };
+  const jsonLd = [
+    buildWallpaperJsonLd(wallpaper),
+    buildBreadcrumbJsonLd([
+      { name: 'Home', url: SITE_URL },
+      { name: categoryName, url: `${SITE_URL}/category/${wallpaper.category}` },
+      { name: wallpaper.title, url: `${SITE_URL}/wallpaper/${wallpaper.slug}` },
+    ]),
+  ].filter(Boolean);
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <Header />
 
       <main className="container main-content" style={{ paddingBottom: '5rem' }}>
-        {/* Breadcrumb Back Link */}
-        <div style={{ marginBottom: '1.25rem' }}>
+        {/* Semantic Breadcrumb Navigation */}
+        <nav aria-label="Breadcrumb" style={{ marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
           <Link
             href="/"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.4rem',
-              fontSize: '0.8125rem',
-              color: 'var(--text-secondary)',
               transition: 'color 0.15s ease',
             }}
           >
             <ArrowLeft size={15} />
-            <span>Back to Gallery</span>
+            <span>Gallery</span>
           </Link>
-        </div>
+          <span style={{ color: 'var(--text-muted)' }}>/</span>
+          <Link href={`/category/${wallpaper.category}`} style={{ color: 'var(--text-secondary)' }}>
+            {categoryName}
+          </Link>
+          <span style={{ color: 'var(--text-muted)' }}>/</span>
+          <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{wallpaper.title}</span>
+        </nav>
 
         {/* Hero Wallpaper Preview Container */}
         <div
@@ -113,7 +121,8 @@ export default async function WallpaperDetailPage({ params }) {
         >
           <img
             src={wallpaper.urls.preview || wallpaper.urls.original}
-            alt={wallpaper.title}
+            alt={getWallpaperAltText(wallpaper)}
+            title={`${wallpaper.title} (${wallpaper.dimensions?.width}×${wallpaper.dimensions?.height})`}
             style={{
               width: '100%',
               maxHeight: '75vh',
@@ -161,31 +170,34 @@ export default async function WallpaperDetailPage({ params }) {
                 color: 'var(--text-muted)',
                 fontSize: '0.75rem',
                 display: 'flex',
+                flexWrap: 'wrap',
                 gap: '0.75rem',
                 marginBottom: '1rem',
               }}
             >
-              <span>STYLE: {wallpaper.category?.toUpperCase()}</span>
+              <Link href={`/category/${wallpaper.category}`}>STYLE: {wallpaper.category?.toUpperCase()}</Link>
               {wallpaper.natureType && <span>• NATURE: {wallpaper.natureType?.toUpperCase()}</span>}
               <span>• RATIO: {wallpaper.dimensions?.aspectRatio}</span>
               <span>• {wallpaper.dimensions?.width}×{wallpaper.dimensions?.height}</span>
             </div>
 
-            {/* Tags */}
+            {/* Clickable SEO Tags */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.75rem' }}>
               {wallpaper.tags?.map((tag) => (
-                <span
+                <Link
                   key={tag}
+                  href={`/tag/${encodeURIComponent(tag)}`}
                   style={{
                     padding: '0.25rem 0.6rem',
                     borderRadius: '6px',
                     background: 'var(--bg-surface-elevated)',
+                    border: '1px solid var(--border-subtle)',
                     fontSize: '0.75rem',
                     color: 'var(--text-secondary)',
                   }}
                 >
                   #{tag}
-                </span>
+                </Link>
               ))}
             </div>
           </div>
@@ -340,7 +352,7 @@ export default async function WallpaperDetailPage({ params }) {
                 >
                   <img
                     src={item.urls.thumbnail}
-                    alt={item.title}
+                    alt={getWallpaperAltText(item)}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
                   <div
@@ -364,6 +376,7 @@ export default async function WallpaperDetailPage({ params }) {
           </div>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }

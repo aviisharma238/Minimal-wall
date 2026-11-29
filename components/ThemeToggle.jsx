@@ -29,37 +29,22 @@ export default function ThemeToggle() {
   };
 
   if (!mounted) {
-    return (
-      <div
-        style={{
-          width: '36px',
-          height: '36px',
-          borderRadius: '50%',
-          border: '1px solid var(--border-subtle)',
-        }}
-      />
-    );
+    return <div className="theme-toggle-btn" aria-hidden="true" />;
   }
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
       aria-label="Toggle theme"
       title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
-      style={{
-        width: '36px',
-        height: '36px',
-        borderRadius: '50%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'var(--bg-surface)',
-        border: '1px solid var(--border-subtle)',
-        color: 'var(--text-primary)',
-        transition: 'var(--transition-smooth)',
-      }}
+      className="theme-toggle-btn"
     >
-      {theme === 'dark' ? <Sun size={17} strokeWidth={1.8} /> : <Moon size={17} strokeWidth={1.8} />}
+      {theme === 'dark' ? (
+        <Sun size={15} strokeWidth={1.85} />
+      ) : (
+        <Moon size={15} strokeWidth={1.85} />
+      )}
     </button>
   );
 }

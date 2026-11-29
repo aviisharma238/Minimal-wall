@@ -1,12 +1,11 @@
 import { Inter } from 'next/font/google';
 import './globals.css';
+import { SITE_URL } from '@/lib/seo';
 
 const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
 });
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://minimal-wall.vercel.app';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -15,7 +14,7 @@ export const metadata = {
     template: '%s | minimal.wall',
   },
   description:
-    'An image-first, minimal wallpaper gallery with adaptive light/dark themes, color-science filtering, and live device mockup previews.',
+    'An image-first, minimal wallpaper gallery with adaptive light/dark themes, CIELAB color-science filtering, and live device mockup previews.',
   keywords: [
     'minimalist wallpaper',
     'minimal wallpaper 4k',
@@ -24,9 +23,22 @@ export const metadata = {
     'dark mode wallpaper',
     'clean wallpaper',
     'AMOLED wallpaper',
+    'OLED black wallpaper',
+    'nord aesthetic wallpaper',
+    'cyberpunk wallpaper 4k',
   ],
   authors: [{ name: 'minimal.wall' }],
   creator: 'minimal.wall',
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
   openGraph: {
     title: 'minimal.wall — Adaptive Minimal Wallpaper Collection',
     description:

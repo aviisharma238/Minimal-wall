@@ -13,6 +13,9 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { COLOR_FAMILIES } from '@/lib/colors';
+import { POPULAR_TAGS } from '@/lib/filters';
+
+export { POPULAR_TAGS };
 
 const CATEGORIES = [
   { id: 'all', label: 'All Styles' },
@@ -41,23 +44,6 @@ const FORMAT_TYPES = [
   { id: '16:9', label: '16:9 PC', title: '16:9 Desktop PC' },
   { id: '21:9', label: '21:9 Ultra', title: '21:9 Ultrawide Monitor' },
   { id: '9:16', label: '9:16 Phone', title: '9:16 Mobile Phone' },
-];
-
-export const POPULAR_TAGS = [
-  'nord',
-  'forest',
-  'cyberpunk',
-  'space',
-  'waves',
-  'pixelart',
-  'city',
-  'samurai',
-  'arch',
-  'astronaut',
-  'sunset',
-  'tokyonight',
-  'linux',
-  'sakura',
 ];
 
 export default function CategoryFilters({
