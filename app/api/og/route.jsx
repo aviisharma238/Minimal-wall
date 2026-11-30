@@ -18,8 +18,9 @@ export async function GET(request) {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          backgroundColor: '#0B0C0E',
-          color: '#F4F5F7',
+          backgroundColor: '#000000',
+          backgroundImage: 'linear-gradient(135deg, #000000 0%, #004A6B 48%, #00638E 78%, #8CB9CC 100%)',
+          color: '#FFFFFF',
           padding: '64px 72px',
           position: 'relative',
           fontFamily: 'sans-serif',
@@ -29,12 +30,12 @@ export async function GET(request) {
         <div
           style={{
             position: 'absolute',
-            top: '-120px',
+            top: '-140px',
             right: '-80px',
-            width: '520px',
-            height: '520px',
+            width: '540px',
+            height: '540px',
             borderRadius: '9999px',
-            background: 'radial-gradient(circle, rgba(42,92,138,0.45) 0%, rgba(11,12,14,0) 70%)',
+            background: 'radial-gradient(circle, rgba(191,216,227,0.28) 0%, rgba(0,0,0,0) 70%)',
             display: 'flex',
           }}
         />
@@ -43,10 +44,10 @@ export async function GET(request) {
             position: 'absolute',
             bottom: '-140px',
             left: '-60px',
-            width: '440px',
-            height: '440px',
+            width: '460px',
+            height: '460px',
             borderRadius: '9999px',
-            background: 'radial-gradient(circle, rgba(106,74,100,0.32) 0%, rgba(11,12,14,0) 70%)',
+            background: 'radial-gradient(circle, rgba(0,99,142,0.45) 0%, rgba(0,0,0,0) 70%)',
             display: 'flex',
           }}
         />
@@ -61,10 +62,11 @@ export async function GET(request) {
         >
           <div
             style={{
-              width: '14px',
-              height: '14px',
+              width: '16px',
+              height: '16px',
               borderRadius: '9999px',
-              backgroundColor: '#F4F5F7',
+              backgroundColor: '#BFD8E3',
+              border: '2px solid #00638E',
               display: 'flex',
             }}
           />
@@ -73,7 +75,7 @@ export async function GET(request) {
               fontSize: '26px',
               fontWeight: 600,
               letterSpacing: '-0.02em',
-              color: '#F4F5F7',
+              color: '#FFFFFF',
             }}
           >
             minimal.wall
@@ -95,7 +97,7 @@ export async function GET(request) {
               fontWeight: 700,
               letterSpacing: '-0.035em',
               lineHeight: 1.08,
-              color: '#F4F5F7',
+              color: '#FFFFFF',
               display: 'flex',
             }}
           >
@@ -105,7 +107,7 @@ export async function GET(request) {
             style={{
               fontSize: '28px',
               fontWeight: 400,
-              color: '#9DA1A8',
+              color: '#BFD8E3',
               display: 'flex',
             }}
           >
@@ -129,10 +131,10 @@ export async function GET(request) {
                   display: 'flex',
                   padding: '10px 20px',
                   borderRadius: '9999px',
-                  backgroundColor: '#131518',
-                  border: '1px solid rgba(255,255,255,0.12)',
+                  backgroundColor: '#141414',
+                  border: '1px solid rgba(191,216,227,0.24)',
                   fontSize: '18px',
-                  color: '#D1D5DB',
+                  color: '#BFD8E3',
                 }}
               >
                 {badge}

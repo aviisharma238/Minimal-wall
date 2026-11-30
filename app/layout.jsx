@@ -7,6 +7,13 @@ const inter = Inter({
   display: 'swap',
 });
 
+export const viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#F7FAFC' },
+    { media: '(prefers-color-scheme: dark)', color: '#000000' },
+  ],
+};
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: {

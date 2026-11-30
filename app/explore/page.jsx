@@ -29,7 +29,7 @@ const CURATED_COLLECTIONS = [
     category: 'nature',
     natureType: 'mountain',
     sampleWallpapers: WALLPAPERS.filter((w) => w.natureType === 'mountain').slice(0, 3),
-    color: '#4E555C',
+    color: '#8CB9CC',
   },
   {
     title: 'OLED Pure Black',
@@ -37,7 +37,7 @@ const CURATED_COLLECTIONS = [
     category: 'oled',
     natureType: null,
     sampleWallpapers: WALLPAPERS.filter((w) => w.category === 'oled' || w.colorFamily === 'monochrome').slice(0, 3),
-    color: '#09090A',
+    color: '#141414',
   },
   {
     title: 'Warm Sandstone & Dunes',
@@ -53,7 +53,7 @@ const CURATED_COLLECTIONS = [
     category: 'nature',
     natureType: 'ocean',
     sampleWallpapers: WALLPAPERS.filter((w) => w.natureType === 'ocean').slice(0, 3),
-    color: '#163E5E',
+    color: '#00638E',
   },
 ];
 
@@ -153,11 +153,11 @@ export default function ExplorePage() {
                   justifyContent: 'center',
                   padding: '0.6rem 1rem',
                   borderRadius: '8px',
-                  background: 'var(--bg-surface-elevated)',
-                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--brand-soft-bg)',
+                  border: '1px solid var(--brand-soft-border)',
                   fontSize: '0.8125rem',
                   fontWeight: 500,
-                  color: 'var(--text-primary)',
+                  color: 'var(--brand-soft-text)',
                   textAlign: 'center',
                   transition: 'var(--transition-smooth)',
                 }}

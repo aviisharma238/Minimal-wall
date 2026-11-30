@@ -238,10 +238,11 @@ export default async function WallpaperDetailPage({ params }) {
                   justifyContent: 'space-between',
                   padding: '0.75rem 1rem',
                   borderRadius: '10px',
-                  background: 'var(--text-primary)',
-                  color: 'var(--bg-primary)',
+                  background: 'var(--brand-primary)',
+                  color: 'var(--brand-on-primary)',
                   fontSize: '0.8125rem',
                   fontWeight: 500,
+                  boxShadow: '0 6px 18px -4px var(--brand-glow)',
                   transition: 'opacity 0.2s ease',
                 }}
               >
@@ -317,7 +318,7 @@ export default async function WallpaperDetailPage({ params }) {
         {related.length > 0 && (
           <div style={{ marginTop: '3.5rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1.25rem' }}>
-              <Sparkles size={16} style={{ color: 'var(--text-secondary)' }} />
+              <Sparkles size={16} style={{ color: 'var(--brand-soft-text)' }} />
               <h2 style={{ fontSize: '1.15rem', fontWeight: 600, letterSpacing: '-0.01em' }}>
                 Similar Wallpapers
               </h2>

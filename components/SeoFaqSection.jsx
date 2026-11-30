@@ -16,7 +16,7 @@ export default function SeoFaqSection() {
       <div className="seo-directory-card">
         <div className="seo-section-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0 }}>
-            <Compass size={16} style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
+            <Compass size={16} style={{ color: 'var(--brand-soft-text)', flexShrink: 0 }} />
             <h2 className="seo-section-heading">Browse by Aesthetic &amp; Setup Theme</h2>
           </div>
           <Link href="/explore" className="seo-explore-link">
@@ -65,7 +65,7 @@ export default function SeoFaqSection() {
       {/* Part 2: Semantic Overview & FAQ Accordion */}
       <div className="seo-faq-card">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', minWidth: 0 }}>
-          <HelpCircle size={16} style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
+          <HelpCircle size={16} style={{ color: 'var(--brand-soft-text)', flexShrink: 0 }} />
           <h2 className="seo-section-heading">Frequently Asked Questions</h2>
         </div>
         <p className="seo-section-desc" style={{ marginBottom: '1.25rem' }}>

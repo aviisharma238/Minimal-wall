@@ -38,7 +38,7 @@ export default function HomeGalleryClient({
   const [activeTag, setActiveTag] = useState(initialTag);
   const [colorMode, setColorMode] = useState('family');
   const [colorFamily, setColorFamily] = useState('all');
-  const [targetHex, setTargetHex] = useState('#2A5C8A');
+  const [targetHex, setTargetHex] = useState('#00638E');
   const [similarityThreshold, setSimilarityThreshold] = useState(35);
   const [density, setDensity] = useState('balanced');
   const [mobileColumns, setMobileColumns] = useState(2);

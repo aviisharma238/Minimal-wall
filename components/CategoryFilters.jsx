@@ -73,7 +73,7 @@ export default function CategoryFilters({
   onColorModeChange,
   activeFamily = 'all',
   onSelectFamily,
-  targetHex = '#2A5C8A',
+  targetHex = '#00638E',
   onTargetHexChange,
   similarityThreshold = 35,
   onThresholdChange,
@@ -236,11 +236,11 @@ export default function CategoryFilters({
                     borderRadius: '8px',
                     fontSize: '0.8125rem',
                     fontWeight: isActive ? 500 : 400,
-                    background: isActive ? 'var(--bg-surface)' : 'transparent',
+                    background: isActive ? 'var(--brand-primary)' : 'transparent',
                     border: isActive
-                      ? '1px solid var(--border-focus)'
+                      ? '1px solid var(--brand-primary)'
                       : '1px solid var(--border-subtle)',
-                    color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                    color: isActive ? 'var(--brand-on-primary)' : 'var(--text-secondary)',
                     cursor: 'pointer',
                     flexShrink: 0,
                     transition: 'var(--transition-smooth)',
@@ -275,8 +275,8 @@ export default function CategoryFilters({
                       borderRadius: '6px',
                       fontSize: '0.71875rem',
                       fontFamily: 'var(--font-mono)',
-                      background: isFmtActive ? 'var(--bg-surface-elevated)' : 'transparent',
-                      color: isFmtActive ? 'var(--text-primary)' : 'var(--text-muted)',
+                      background: isFmtActive ? 'var(--brand-soft-bg)' : 'transparent',
+                      color: isFmtActive ? 'var(--brand-soft-text)' : 'var(--text-muted)',
                       cursor: 'pointer',
                     }}
                   >
@@ -370,10 +370,10 @@ export default function CategoryFilters({
                   borderRadius: '6px',
                   fontSize: '0.75rem',
                   fontFamily: 'var(--font-mono)',
-                  background: isTagActive ? 'var(--text-primary)' : 'var(--bg-surface-elevated)',
-                  color: isTagActive ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                  border: isTagActive ? '1px solid var(--text-primary)' : '1px solid var(--border-subtle)',
-                  boxShadow: isTagActive ? '0 2px 8px rgba(0,0,0,0.18)' : 'none',
+                  background: isTagActive ? 'var(--brand-primary)' : 'var(--bg-surface-elevated)',
+                  color: isTagActive ? 'var(--brand-on-primary)' : 'var(--text-secondary)',
+                  border: isTagActive ? '1px solid var(--brand-primary)' : '1px solid var(--border-subtle)',
+                  boxShadow: isTagActive ? '0 4px 12px -2px var(--brand-glow)' : 'none',
                   cursor: 'pointer',
                   flexShrink: 0,
                   transition: 'all 0.15s ease',
@@ -384,10 +384,10 @@ export default function CategoryFilters({
                   <span
                     style={{
                       fontSize: '0.625rem',
-                      opacity: isTagActive ? 0.9 : 0.6,
+                      opacity: isTagActive ? 0.95 : 0.65,
                       padding: '0.05rem 0.28rem',
                       borderRadius: '4px',
-                      background: isTagActive ? 'rgba(0, 0, 0, 0.25)' : 'var(--bg-surface)',
+                      background: isTagActive ? 'rgba(255, 255, 255, 0.2)' : 'var(--bg-surface)',
                     }}
                   >
                     {count}
@@ -491,7 +491,7 @@ export default function CategoryFilters({
               />
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <Palette size={16} color="#38bdf8" />
+                  <Palette size={16} color="var(--brand-soft-text)" />
                   <h3 style={{ fontSize: '0.95rem', fontWeight: 600, letterSpacing: '-0.01em' }}>
                     Discovery &amp; Filters
                   </h3>
@@ -614,7 +614,7 @@ export default function CategoryFilters({
                           {targetHex.toUpperCase()}
                         </span>
                       </label>
-                      <span className="mono-tag" style={{ fontSize: '0.71875rem', color: '#38bdf8' }}>
+                      <span className="mono-tag" style={{ fontSize: '0.71875rem', color: 'var(--brand-soft-text)' }}>
                         CIELAB ΔE ≤ {similarityThreshold}
                       </span>
                     </div>
@@ -625,7 +625,7 @@ export default function CategoryFilters({
                       max="60"
                       value={similarityThreshold}
                       onChange={(e) => onThresholdChange(Number(e.target.value))}
-                      style={{ width: '100%', accentColor: '#38bdf8', cursor: 'pointer' }}
+                      style={{ width: '100%', accentColor: 'var(--brand-primary)', cursor: 'pointer' }}
                     />
                   </div>
                 ) : (
@@ -713,9 +713,9 @@ export default function CategoryFilters({
                         borderRadius: '12px',
                         fontSize: '0.78125rem',
                         fontWeight: isActive ? 600 : 500,
-                        background: isActive ? 'var(--text-primary)' : 'var(--bg-primary)',
-                        color: isActive ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                        border: isActive ? '1px solid var(--text-primary)' : '1px solid var(--border-subtle)',
+                        background: isActive ? 'var(--brand-primary)' : 'var(--bg-primary)',
+                        color: isActive ? 'var(--brand-on-primary)' : 'var(--text-secondary)',
+                        border: isActive ? '1px solid var(--brand-primary)' : '1px solid var(--border-subtle)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -755,9 +755,9 @@ export default function CategoryFilters({
                         borderRadius: '8px',
                         fontSize: '0.75rem',
                         fontFamily: 'var(--font-mono)',
-                        background: isTagActive ? 'rgba(56, 189, 248, 0.16)' : 'var(--bg-primary)',
-                        color: isTagActive ? '#38bdf8' : 'var(--text-secondary)',
-                        border: isTagActive ? '1px solid rgba(56, 189, 248, 0.45)' : '1px solid var(--border-subtle)',
+                        background: isTagActive ? 'var(--brand-soft-bg)' : 'var(--bg-primary)',
+                        color: isTagActive ? 'var(--brand-soft-text)' : 'var(--text-secondary)',
+                        border: isTagActive ? '1px solid var(--brand-soft-border)' : '1px solid var(--border-subtle)',
                         cursor: 'pointer',
                       }}
                     >
@@ -787,8 +787,8 @@ export default function CategoryFilters({
                   flex: 1,
                   padding: '0.8rem 1.25rem',
                   borderRadius: '14px',
-                  background: 'var(--text-primary)',
-                  color: 'var(--bg-primary)',
+                  background: 'var(--brand-primary)',
+                  color: 'var(--brand-on-primary)',
                   border: 'none',
                   fontSize: '0.8125rem',
                   fontWeight: 600,

@@ -379,7 +379,7 @@ export default function CommandPalette({
                     borderRadius: '10px',
                     cursor: 'pointer',
                     backgroundColor: isSelected ? 'var(--bg-hover)' : 'transparent',
-                    border: isSelected ? '1px solid var(--border-subtle)' : '1px solid transparent',
+                    border: isSelected ? '1px solid var(--brand-soft-border)' : '1px solid transparent',
                     transition: 'background-color 0.12s ease',
                   }}
                 >
@@ -390,8 +390,8 @@ export default function CommandPalette({
                           width: '32px',
                           height: '32px',
                           borderRadius: '8px',
-                          backgroundColor: isSelected ? 'var(--text-primary)' : 'var(--bg-surface-elevated)',
-                          color: isSelected ? 'var(--bg-surface)' : 'var(--text-secondary)',
+                          backgroundColor: isSelected ? 'var(--brand-primary)' : 'var(--bg-surface-elevated)',
+                          color: isSelected ? 'var(--brand-on-primary)' : 'var(--text-secondary)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',

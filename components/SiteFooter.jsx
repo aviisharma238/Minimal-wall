@@ -20,14 +20,7 @@ export default function SiteFooter({ totalCount = 1368 }) {
                 marginBottom: '0.65rem',
               }}
             >
-              <span
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  backgroundColor: 'var(--text-primary)',
-                }}
-              />
+              <span className="brand-dot-live" />
               <span>minimal.wall</span>
             </Link>
             <p className="footer-desc">

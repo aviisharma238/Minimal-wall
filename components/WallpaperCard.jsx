@@ -20,7 +20,7 @@ export default function WallpaperCard({
   const [isHovered, setIsHovered] = useState(false);
   const hoverTimerRef = useRef(null);
 
-  const primaryHex = wallpaper.dominantColors?.[0]?.hex || '#2A5C8A';
+  const primaryHex = wallpaper.dominantColors?.[0]?.hex || '#00638E';
 
   useEffect(() => {
     return () => {
@@ -324,8 +324,8 @@ export default function WallpaperCard({
                 gap: '0.2rem',
                 padding: '0.42rem 0.78rem',
                 borderRadius: '999px',
-                background: '#fff',
-                color: '#09090b',
+                background: '#FFFFFF',
+                color: '#141414',
                 fontSize: '0.75rem',
                 fontWeight: 600,
                 flexShrink: 0,

@@ -9,7 +9,7 @@ export default function ColorRibbon({
   onColorModeChange,
   activeFamily = 'all',
   onSelectFamily,
-  targetHex = '#2A5C8A',
+  targetHex = '#00638E',
   onTargetHexChange,
   similarityThreshold = 35,
   onThresholdChange,
@@ -77,9 +77,9 @@ export default function ColorRibbon({
                 borderRadius: '6px',
                 fontSize: '0.75rem',
                 fontWeight: colorMode === 'family' ? 500 : 400,
-                background: colorMode === 'family' ? 'var(--bg-surface)' : 'transparent',
-                color: colorMode === 'family' ? 'var(--text-primary)' : 'var(--text-muted)',
-                boxShadow: colorMode === 'family' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
+                background: colorMode === 'family' ? 'var(--brand-primary)' : 'transparent',
+                color: colorMode === 'family' ? 'var(--brand-on-primary)' : 'var(--text-muted)',
+                boxShadow: colorMode === 'family' ? '0 2px 8px -2px var(--brand-glow)' : 'none',
                 transition: 'all 0.15s ease',
               }}
             >
@@ -93,9 +93,9 @@ export default function ColorRibbon({
                 borderRadius: '6px',
                 fontSize: '0.75rem',
                 fontWeight: colorMode === 'similarity' ? 500 : 400,
-                background: colorMode === 'similarity' ? 'var(--bg-surface)' : 'transparent',
-                color: colorMode === 'similarity' ? 'var(--text-primary)' : 'var(--text-muted)',
-                boxShadow: colorMode === 'similarity' ? '0 1px 3px rgba(0,0,0,0.06)' : 'none',
+                background: colorMode === 'similarity' ? 'var(--brand-primary)' : 'transparent',
+                color: colorMode === 'similarity' ? 'var(--brand-on-primary)' : 'var(--text-muted)',
+                boxShadow: colorMode === 'similarity' ? '0 2px 8px -2px var(--brand-glow)' : 'none',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.35rem',
@@ -121,7 +121,7 @@ export default function ColorRibbon({
               onChange={(e) => onThresholdChange(Number(e.target.value))}
               style={{
                 width: '85px',
-                accentColor: 'var(--text-primary)',
+                accentColor: 'var(--brand-primary)',
                 cursor: 'pointer',
               }}
             />
@@ -157,11 +157,11 @@ export default function ColorRibbon({
                   borderRadius: '999px',
                   fontSize: '0.75rem',
                   fontWeight: isActive ? 500 : 400,
-                  background: isActive ? 'var(--bg-surface-elevated)' : 'transparent',
+                  background: isActive ? 'var(--brand-soft-bg)' : 'transparent',
                   border: isActive
-                    ? '1px solid var(--border-focus)'
+                    ? '1px solid var(--brand-soft-border)'
                     : '1px solid var(--border-subtle)',
-                  color: isActive ? 'var(--text-primary)' : 'var(--text-secondary)',
+                  color: isActive ? 'var(--brand-soft-text)' : 'var(--text-secondary)',
                   cursor: 'pointer',
                   flexShrink: 0,
                   transition: 'var(--transition-smooth)',
@@ -251,7 +251,7 @@ export default function ColorRibbon({
               type="text"
               value={customHexInput}
               onChange={handleHexInputChange}
-              placeholder="#2A5C8A"
+              placeholder="#00638E"
               maxLength={7}
               style={{
                 width: '85px',
@@ -274,7 +274,7 @@ export default function ColorRibbon({
           </span>
 
           <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
-            {['#1A1D20', '#172E21', '#163E5E', '#BD6F35', '#633B8E', '#B87F5E', '#6E2248', '#8E979F', '#3B4B74'].map(
+            {['#141414', '#2B2B2B', '#004A6B', '#00638E', '#8CB9CC', '#BFD8E3', '#172E21', '#BD6F35', '#B87F5E'].map(
               (sampleHex) => (
                 <button
                   key={sampleHex}

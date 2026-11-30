@@ -96,8 +96,8 @@ export default function Header({
                 className="header-nav-link"
                 style={{
                   fontSize: '0.75rem',
-                  color: isGalleryActive ? 'var(--text-primary)' : 'var(--text-muted)',
-                  fontWeight: isGalleryActive ? 500 : 400,
+                  color: isGalleryActive ? 'var(--brand-soft-text)' : 'var(--text-muted)',
+                  fontWeight: isGalleryActive ? 600 : 400,
                   transition: 'color 0.15s ease',
                 }}
               >
@@ -108,8 +108,8 @@ export default function Header({
                 className="header-nav-link"
                 style={{
                   fontSize: '0.75rem',
-                  color: isExploreActive ? 'var(--text-primary)' : 'var(--text-muted)',
-                  fontWeight: isExploreActive ? 500 : 400,
+                  color: isExploreActive ? 'var(--brand-soft-text)' : 'var(--text-muted)',
+                  fontWeight: isExploreActive ? 600 : 400,
                   transition: 'color 0.15s ease',
                 }}
               >

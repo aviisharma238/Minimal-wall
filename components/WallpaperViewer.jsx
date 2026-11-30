@@ -53,7 +53,7 @@ export default function WallpaperViewer({
   const downloadMenuRef = useRef(null);
   const touchStartRef = useRef({ x: 0, y: 0 });
 
-  const primaryColor = wallpaper?.dominantColors?.[0]?.hex || '#2A5C8A';
+  const primaryColor = wallpaper?.dominantColors?.[0]?.hex || '#00638E';
   const currentIndex = wallpaper ? allWallpapers.findIndex((w) => w.id === wallpaper.id) : -1;
 
   // Live Lockscreen Clock for Mobile Fullscreen Preview
@@ -606,7 +606,7 @@ export default function WallpaperViewer({
                 <Heart
                   size={17}
                   fill={isFavorite ? '#EF4444' : 'none'}
-                  color={isFavorite ? '#EF4444' : '#e4e4e7'}
+                  color={isFavorite ? '#EF4444' : '#BFD8E3'}
                 />
               </button>
             </div>
